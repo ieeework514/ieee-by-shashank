@@ -41,8 +41,8 @@ const useShaderBackground = () => {
     private buffer: WebGLBuffer | null = null;
     private scale: number;
     private shaderSource: string;
-    private mouseMove = [0, 0];
-    private mouseCoords = [0, 0];
+    private mouseMove: [number, number] = [0, 0];
+    private mouseCoords: [number, number] = [0, 0];
     private pointerCoords = [0, 0];
     private nbrOfPointers = 0;
 
@@ -57,7 +57,7 @@ void main(){gl_Position=position;}`;
       this.canvas = canvas;
       this.scale = scale;
       this.gl = canvas.getContext('webgl2')!;
-      this.gl.viewport(0, 0, canvas.width * scale, canvas.height * scale);
+      this.gl.viewport(0, 0, canvas.width * this.scale, canvas.height * this.scale);
       this.shaderSource = defaultShaderSource;
     }
 
@@ -69,11 +69,11 @@ void main(){gl_Position=position;}`;
     }
 
     updateMove(deltas: number[]) {
-      this.mouseMove = deltas;
+      this.mouseMove = [deltas[0] || 0, deltas[1] || 0];
     }
 
     updateMouse(coords: number[]) {
-      this.mouseCoords = coords;
+      this.mouseCoords = [coords[0] || 0, coords[1] || 0];
     }
 
     updatePointerCoords(coords: number[]) {
@@ -178,8 +178,8 @@ void main(){gl_Position=position;}`;
       
       gl.uniform2f((program as any).resolution, this.canvas.width, this.canvas.height);
       gl.uniform1f((program as any).time, now * 1e-3);
-      gl.uniform2f((program as any).move, ...this.mouseMove);
-      gl.uniform2f((program as any).touch, ...this.mouseCoords);
+      gl.uniform2f((program as any).move, this.mouseMove[0], this.mouseMove[1]);
+      gl.uniform2f((program as any).touch, this.mouseCoords[0], this.mouseCoords[1]);
       gl.uniform1i((program as any).pointerCount, this.nbrOfPointers);
       gl.uniform2fv((program as any).pointers, this.pointerCoords);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
